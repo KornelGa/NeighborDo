@@ -1,7 +1,7 @@
 # NeighborDo – Kisközösségi Munkaközvetítő Platform
 
 > **Garaba Kornél & Tóth Mór (GK csapat)**
-
+   
 ---
 
 ## A Projekt Lényege
