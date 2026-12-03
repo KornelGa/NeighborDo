@@ -1,6 +1,6 @@
 # NeighborDo – Kisközösségi Munkaközvetítő Platform
 
-> **Garaba Kornél & Tóth Mór (GK csapat)**
+> **Garaba Kornél & Tóth Mór & Debreczeni Michael**
    
 ---
 
