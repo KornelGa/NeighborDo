@@ -10,6 +10,8 @@ import {
   Hammer,
 } from "lucide-react";
 
+import { useNavigate } from "react-router";
+
 const BLUE = "#3b82f6";
 
 async function post(url, body) {
@@ -113,13 +115,21 @@ function Terms() {
 }
 
 function Login({ goRegister }) {
+  const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [pw, setPw] = useState("");
   const [msg, setMsg] = useState({});
+
   const submit = async () => {
+    setMsg({});
     try {
       const data = await post("/api/login", { email, password: pw });
-      setMsg({ ok: `Üdv újra, ${data.user.email}!` });
+
+      // Ha a szerver tokent küld, mentsd el
+      if (data.token) localStorage.setItem("token", data.token);
+
+      // Átirányítás a Home oldalra (a Vissza gomb nem viszi vissza a loginra)
+      navigate("/", { replace: true });
     } catch (e) {
       setMsg({ error: e.message });
     }

@@ -1,6 +1,4 @@
 import { useState } from "react";
-import { Link } from "react-router";
-
 
 const CATEGORIES = [
   "Fűnyírás",
@@ -10,7 +8,7 @@ const CATEGORIES = [
   "Egyéb",
 ];
 
-const FEATURED_JOBS: Job[] = [
+const FEATURED_JOBS = [
   {
     id: 1,
     category: "Fűnyírás",
@@ -43,7 +41,7 @@ const FEATURED_JOBS: Job[] = [
   },
 ];
 
-const NEIGHBORHOOD_JOBS: Job[] = [
+const NEIGHBORHOOD_JOBS = [
   {
     id: 4,
     category: "Korrepetálás",
@@ -108,7 +106,7 @@ const NEIGHBORHOOD_JOBS: Job[] = [
 
 /* ---------- Ikonok ---------- */
 
-function Icon({ children }: { children: ReactNode }) {
+function Icon({ children }) {
   return (
     <svg
       viewBox="0 0 24 24"
@@ -180,7 +178,7 @@ const CheckIcon = () => (
 
 /* ---------- Kisebb komponensek ---------- */
 
-function JobCard({ job }: { job: Job }) {
+function JobCard({ job }) {
   return (
     <article className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
       <div className="flex items-center justify-between">
@@ -210,9 +208,7 @@ function JobCard({ job }: { job: Job }) {
         </div>
         <div className="text-right">
           <dt className="text-slate-400">Díjazás</dt>
-          <dd className="mt-0.5 font-semibold text-slate-800">
-            {job.price}
-          </dd>
+          <dd className="mt-0.5 font-semibold text-slate-800">{job.price}</dd>
         </div>
       </dl>
 
@@ -226,20 +222,11 @@ function JobCard({ job }: { job: Job }) {
   );
 }
 
-function SectionHeader({
-  title,
-  linkText,
-}: {
-  title: string;
-  linkText: string;
-}) {
+function SectionHeader({ title, linkText }) {
   return (
     <div className="mb-4 flex items-baseline justify-between">
       <h2 className="text-lg font-semibold text-slate-900">{title}</h2>
-      <a
-        href="#"
-        className="text-sm font-medium text-blue-600 hover:underline"
-      >
+      <a href="#" className="text-sm font-medium text-blue-600 hover:underline">
         {linkText}
       </a>
     </div>
@@ -259,12 +246,9 @@ export default function Home() {
   const [price, setPrice] = useState("");
 
   // A keresés indításakor mentett szűrő (csak ezután szűrjük a listát)
-  const [applied, setApplied] = useState<{
-    category: string;
-    location: string;
-  } | null>(null);
+  const [applied, setApplied] = useState(null);
 
-  function handleSearch(e: FormEvent) {
+  function handleSearch(e) {
     e.preventDefault();
     setApplied({ category, location: location.trim().toLowerCase() });
   }
@@ -282,12 +266,12 @@ export default function Home() {
       {/* Fejléc */}
       <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
-          <Link to="/" className="flex items-center gap-2">
+          <a href="/" className="flex items-center gap-2">
             <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-500 text-white">
               <HomeIcon />
             </span>
             <span className="text-base font-semibold">NeighborDO</span>
-          </Link>
+          </a>
 
           <nav className="flex items-center gap-2">
             <button
@@ -297,18 +281,18 @@ export default function Home() {
             >
               <SearchIcon />
             </button>
-            <Link
-              to="/login"
+            <a
+              href="/login"
               className="rounded-lg border border-slate-200 px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
             >
               Bejelentkezés
-            </Link>
-            <Link
-              to="/register"
+            </a>
+            <a
+              href="/register"
               className="rounded-lg bg-blue-500 px-3.5 py-2 text-sm font-medium text-white hover:bg-blue-600"
             >
               Regisztráció
-            </Link>
+            </a>
           </nav>
         </div>
       </header>
@@ -323,8 +307,8 @@ export default function Home() {
             <p className="mt-4 text-sm leading-relaxed text-slate-500">
               Válaszd ki a munkatípust, a helyszínt és az időpontot, majd
               böngészd a fiktív mintafeladatokat. A keresési eredmények a
-              szomszédságban élő segítségkérők fiktív mintafeladatait
-              jelenítik meg.
+              szomszédságban élő segítségkérők fiktív mintafeladatait jelenítik
+              meg.
             </p>
           </div>
 
@@ -333,9 +317,7 @@ export default function Home() {
             className="flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm lg:row-start-1 lg:col-start-2"
           >
             <fieldset>
-              <legend className="mb-2 text-sm font-semibold">
-                Munkatípus
-              </legend>
+              <legend className="mb-2 text-sm font-semibold">Munkatípus</legend>
               <div className="flex flex-wrap gap-1.5">
                 {CATEGORIES.map((c) => {
                   const active = c === category;
@@ -359,7 +341,10 @@ export default function Home() {
             </fieldset>
 
             <div>
-              <label htmlFor="location" className="mb-2 block text-sm font-semibold">
+              <label
+                htmlFor="location"
+                className="mb-2 block text-sm font-semibold"
+              >
                 Helyszín
               </label>
               <div className="relative">
@@ -408,7 +393,10 @@ export default function Home() {
             </div>
 
             <div>
-              <label htmlFor="price" className="mb-2 block text-sm font-semibold">
+              <label
+                htmlFor="price"
+                className="mb-2 block text-sm font-semibold"
+              >
                 Felajánlott díjazás
               </label>
               <div className="relative">
