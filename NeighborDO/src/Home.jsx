@@ -1,4 +1,5 @@
 import { useState } from "react";
+import UserMenu from "./components/UserMenu.jsx";
 
 const CATEGORIES = [
   "Fűnyírás",
@@ -281,18 +282,7 @@ export default function Home() {
             >
               <SearchIcon />
             </button>
-            <a
-              href="/login"
-              className="rounded-lg border border-slate-200 px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
-            >
-              Bejelentkezés
-            </a>
-            <a
-              href="/register"
-              className="rounded-lg bg-blue-500 px-3.5 py-2 text-sm font-medium text-white hover:bg-blue-600"
-            >
-              Regisztráció
-            </a>
+            <UserMenu />
           </nav>
         </div>
       </header>

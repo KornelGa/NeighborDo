@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 
 import { useNavigate } from "react-router";
+import { useAuth } from "./context/AuthContext.jsx";
 
 const BLUE = "#3b82f6";
 
@@ -116,6 +117,7 @@ function Terms() {
 
 function Login({ goRegister }) {
   const navigate = useNavigate();
+  const { login } = useAuth();
   const [email, setEmail] = useState("");
   const [pw, setPw] = useState("");
   const [msg, setMsg] = useState({});
@@ -125,8 +127,8 @@ function Login({ goRegister }) {
     try {
       const data = await post("/api/login", { email, password: pw });
 
-      // Ha a szerver tokent küld, mentsd el
-      if (data.token) localStorage.setItem("token", data.token);
+      // Bejelentkezett felhasználó mentése (a navbar ez alapján vált)
+      login(data.user);
 
       // Átirányítás a Home oldalra (a Vissza gomb nem viszi vissza a loginra)
       navigate("/", { replace: true });
@@ -312,8 +314,8 @@ function Benefits() {
   );
 }
 
-export default function NeighborDoAuth() {
-  const [mode, setMode] = useState("login");
+export default function NeighborDoAuth({ initialMode = "login" }) {
+  const [mode, setMode] = useState(initialMode);
   return (
     <div className="min-h-screen bg-white flex items-center justify-center p-6">
       <div className="w-full max-w-5xl grid md:grid-cols-2 gap-10 items-center">
