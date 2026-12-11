@@ -1,11 +1,15 @@
 import express from "express";
 import Database from "better-sqlite3";
 import bcrypt from "bcryptjs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const app = express();
 app.use(express.json());
 
-const db = new Database("neighbordo.db");
+const db = new Database(path.join(__dirname, "neighbordo.db"));
 db.exec(`
   CREATE TABLE IF NOT EXISTS users (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -56,4 +60,5 @@ app.post("/api/login", async (req, res) => {
   res.json({ user: { id: user.id, email: user.email, role: user.role } });
 });
 
-app.listen(3001, () => console.log("API: http://localhost:3001"));
+const PORT = process.env.PORT || 3001;
+app.listen(PORT, () => console.log(`API: http://localhost:${PORT}`));
