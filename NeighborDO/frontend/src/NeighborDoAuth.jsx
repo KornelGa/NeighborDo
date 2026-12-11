@@ -128,7 +128,7 @@ function Login({ goRegister }) {
       const data = await post("/api/login", { email, password: pw });
 
       // Bejelentkezett felhasználó mentése (a navbar ez alapján vált)
-      login(data.user);
+      login(data.user, data.token);
 
       // Átirányítás a Home oldalra (a Vissza gomb nem viszi vissza a loginra)
       navigate("/", { replace: true });
@@ -169,13 +169,18 @@ function Login({ goRegister }) {
 
 function Register({ goLogin }) {
   const [role, setRole] = useState("seeker");
-  const [f, setF] = useState({ email: "", pw: "", pw2: "" });
+  const [f, setF] = useState({ name: "", email: "", pw: "", pw2: "" });
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
   const [msg, setMsg] = useState({});
   const submit = async () => {
     if (f.pw !== f.pw2) return setMsg({ error: "A két jelszó nem egyezik." });
     try {
-      await post("/api/register", { email: f.email, password: f.pw, role });
+      await post("/api/register", {
+        name: f.name,
+        email: f.email,
+        password: f.pw,
+        role,
+      });
       setMsg({ ok: "Sikeres regisztráció! Most már bejelentkezhetsz." });
     } catch (e) {
       setMsg({ error: e.message });
@@ -232,6 +237,13 @@ function Register({ goLogin }) {
             );
           })}
         </div>
+        <Field
+          label="Név"
+          icon={Users}
+          value={f.name}
+          onChange={set("name")}
+          placeholder="Pl.: Kovács Anna"
+        />
         <Field
           label="E-mail cím"
           value={f.email}

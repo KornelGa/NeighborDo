@@ -38,7 +38,7 @@ export default function UserMenu() {
     );
   }
 
-  const name = user.email.split("@")[0];
+  const name = user.name || user.email.split("@")[0];
   const initial = name.charAt(0).toUpperCase();
 
   return (
@@ -66,6 +66,24 @@ export default function UserMenu() {
               {ROLE_LABEL[user.role] || user.role}
             </div>
           </div>
+          {user.role === "seeker" && (
+            <>
+              <Link
+                to="/tasks/new"
+                onClick={() => setOpen(false)}
+                className="block px-4 py-2 text-sm text-slate-700 hover:bg-slate-50"
+              >
+                Új feladat
+              </Link>
+              <Link
+                to="/my-tasks"
+                onClick={() => setOpen(false)}
+                className="block px-4 py-2 text-sm text-slate-700 hover:bg-slate-50"
+              >
+                Saját feladataim
+              </Link>
+            </>
+          )}
           <button
             type="button"
             onClick={() => {

@@ -1,109 +1,8 @@
-import { useState } from "react";
-import UserMenu from "./components/UserMenu.jsx";
-
-const CATEGORIES = [
-  "Fűnyírás",
-  "Kutyasétáltatás",
-  "Bevásárlás",
-  "Korrepetálás",
-  "Egyéb",
-];
-
-const FEATURED_JOBS = [
-  {
-    id: 1,
-    category: "Fűnyírás",
-    duration: "2 óra",
-    title: "Kert rendbetétele Zuglóban",
-    description:
-      "Fűnyírás, sövényvágás és a kerti hulladék elpakolása egy családi ház udvarán.",
-    location: "Zugló",
-    price: "4 500 Ft",
-  },
-  {
-    id: 2,
-    category: "Kutyasétáltatás",
-    duration: "45 perc",
-    title: "Esti kutyasétáltatás a Városliget környékén",
-    description:
-      "Egy idős hölgy kutyáját kell sétáltatni, a lakás előtt lesz az átvétel.",
-    location: "Városliget",
-    price: "2 500 Ft",
-  },
-  {
-    id: 3,
-    category: "Bevásárlás",
-    duration: "1 óra",
-    title: "Heti bevásárlás a XIII. kerületben",
-    description:
-      "A listán szereplő élelmiszerek és háztartási termékek beszerzése, majd a lakásba történő elpakolás.",
-    location: "XIII. kerület",
-    price: "3 000 Ft",
-  },
-];
-
-const NEIGHBORHOOD_JOBS = [
-  {
-    id: 4,
-    category: "Korrepetálás",
-    duration: "1,5 óra",
-    title: "Matematika korrepetálás egy általános iskolásnak",
-    description:
-      "Heti rendszerességgel, online vagy személyesen, az alapok megerősítésére fókuszálva.",
-    location: "Pasarét",
-    price: "5 000 Ft",
-  },
-  {
-    id: 5,
-    category: "Egyéb",
-    duration: "2 óra",
-    title: "Csomagok átvétele és elpakolása",
-    description:
-      "Hétköznap délután, a postaládában érkező csomagok átvétele és a lakásba történő elhelyezése.",
-    location: "Újlipótváros",
-    price: "2 800 Ft",
-  },
-  {
-    id: 6,
-    category: "Fűnyírás",
-    duration: "3 óra",
-    title: "Kerti munkák a családi ház udvarán",
-    description:
-      "Fűnyírás, gyomlálás és kerti hulladék elszállítása egy kisebb udvaron.",
-    location: "Rákospalota",
-    price: "4 200 Ft",
-  },
-  {
-    id: 7,
-    category: "Kutyasétáltatás",
-    duration: "30 perc",
-    title: "Reggeli kutyasétáltatás a Margit-szigeten",
-    description:
-      "A munkakezdés előtt egy rövidebb sétára van szükség egy kis termetű kutyának.",
-    location: "Margit-sziget",
-    price: "2 000 Ft",
-  },
-  {
-    id: 8,
-    category: "Bevásárlás",
-    duration: "1,5 óra",
-    title: "Havi bevásárlás egy idős hölgynek",
-    description:
-      "A heti listáról történő vásárlás, majd a lakásba történő elpakolás.",
-    location: "Óbuda",
-    price: "3 500 Ft",
-  },
-  {
-    id: 9,
-    category: "Egyéb",
-    duration: "3 óra",
-    title: "Lakás takarítása és rendrakás",
-    description:
-      "Általános takarítás, porolás, főzés utáni rendrakás és konyhai munkák.",
-    location: "Józsefváros",
-    price: "5 500 Ft",
-  },
-];
+import { useEffect, useState } from "react";
+import { Link } from "react-router";
+import Header from "./components/Header.jsx";
+import { api } from "./api.js";
+import { CATEGORIES, formatPrice, inputClass } from "./constants.js";
 
 /* ---------- Ikonok ---------- */
 
@@ -124,13 +23,6 @@ function Icon({ children }) {
   );
 }
 
-const SearchIcon = () => (
-  <Icon>
-    <circle cx="11" cy="11" r="7" />
-    <path d="m21 21-4.3-4.3" />
-  </Icon>
-);
-
 const PinIcon = () => (
   <Icon>
     <path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0Z" />
@@ -143,22 +35,6 @@ const ArrowIcon = () => (
     <path d="M5 12h14" />
     <path d="m13 6 6 6-6 6" />
   </Icon>
-);
-
-const HomeIcon = () => (
-  <svg
-    viewBox="0 0 24 24"
-    className="h-4 w-4"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth={2}
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    aria-hidden="true"
-  >
-    <path d="m3 11 9-8 9 8" />
-    <path d="M5 10v10h14V10" />
-  </svg>
 );
 
 const CheckIcon = () => (
@@ -186,9 +62,11 @@ function JobCard({ job }) {
         <span className="rounded-full bg-blue-50 px-2.5 py-0.5 text-[11px] font-medium text-blue-600">
           {job.category}
         </span>
-        <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-medium text-emerald-600">
-          {job.duration}
-        </span>
+        {job.duration && (
+          <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-medium text-emerald-600">
+            {job.duration}
+          </span>
+        )}
       </div>
 
       <div>
@@ -209,16 +87,18 @@ function JobCard({ job }) {
         </div>
         <div className="text-right">
           <dt className="text-slate-400">Díjazás</dt>
-          <dd className="mt-0.5 font-semibold text-slate-800">{job.price}</dd>
+          <dd className="mt-0.5 font-semibold text-slate-800">
+            {formatPrice(job.price)}
+          </dd>
         </div>
       </dl>
 
-      <button
-        type="button"
-        className="w-full cursor-pointer rounded-lg bg-blue-500 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500"
+      <Link
+        to={`/tasks/${job.id}`}
+        className="w-full cursor-pointer rounded-lg bg-blue-500 py-2.5 text-center text-sm font-semibold text-white transition-colors hover:bg-blue-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500"
       >
         Megnézem
-      </button>
+      </Link>
     </article>
   );
 }
@@ -234,58 +114,64 @@ function SectionHeader({ title, linkText }) {
   );
 }
 
-const inputClass =
-  "w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:outline-2 focus:outline-blue-500/30";
-
 /* ---------- Oldal ---------- */
 
 export default function Home() {
-  const [category, setCategory] = useState(CATEGORIES[0]);
+  const [category, setCategory] = useState("");
   const [location, setLocation] = useState("");
   const [date, setDate] = useState("");
   const [time, setTime] = useState("");
   const [price, setPrice] = useState("");
 
-  // A keresés indításakor mentett szűrő (csak ezután szűrjük a listát)
-  const [applied, setApplied] = useState(null);
+  // A keresés indításakor mentett szűrők (ezekkel kérdezi a szerver a listát)
+  const [applied, setApplied] = useState({});
+
+  const [featured, setFeatured] = useState([]);
+  const [result, setResult] = useState({ key: null, data: [], error: false });
+
+  const key = new URLSearchParams(applied).toString();
+  const loading = result.key !== key;
+  const filtering = key !== "";
+
+  useEffect(() => {
+    let off = false;
+    api("/api/tasks?limit=3")
+      .then((d) => !off && setFeatured(d))
+      .catch(() => {});
+    return () => {
+      off = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    let off = false;
+    api(`/api/tasks?${key}`)
+      .then((data) => !off && setResult({ key, data, error: false }))
+      .catch(() => !off && setResult({ key, data: [], error: true }));
+    return () => {
+      off = true;
+    };
+  }, [key]);
 
   function handleSearch(e) {
     e.preventDefault();
-    setApplied({ category, location: location.trim().toLowerCase() });
+    const f = {};
+    if (category) f.category = category;
+    if (location.trim()) f.location = location.trim();
+    const min = price.replace(/\D/g, "");
+    if (min) f.minPrice = min;
+    setApplied(f);
   }
 
-  const visibleJobs = applied
-    ? NEIGHBORHOOD_JOBS.filter(
-        (job) =>
-          job.category === applied.category &&
-          job.location.toLowerCase().includes(applied.location),
-      )
-    : NEIGHBORHOOD_JOBS;
+  // Szűrés nélkül a kiemeltek nem szerepelnek még egyszer a listában
+  const featuredIds = new Set(featured.map((j) => j.id));
+  const visibleJobs = filtering
+    ? result.data
+    : result.data.filter((j) => !featuredIds.has(j.id));
 
   return (
     <div className="min-h-screen bg-slate-50 font-sans text-slate-900">
-      {/* Fejléc */}
-      <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
-          <a href="/" className="flex items-center gap-2">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-500 text-white">
-              <HomeIcon />
-            </span>
-            <span className="text-base font-semibold">NeighborDO</span>
-          </a>
-
-          <nav className="flex items-center gap-2">
-            <button
-              type="button"
-              aria-label="Keresés"
-              className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50"
-            >
-              <SearchIcon />
-            </button>
-            <UserMenu />
-          </nav>
-        </div>
-      </header>
+      <Header />
 
       <main className="mx-auto max-w-6xl px-4 pb-16 sm:px-6">
         {/* Hero */}
@@ -296,9 +182,7 @@ export default function Home() {
             </h1>
             <p className="mt-4 text-sm leading-relaxed text-slate-500">
               Válaszd ki a munkatípust, a helyszínt és az időpontot, majd
-              böngészd a fiktív mintafeladatokat. A keresési eredmények a
-              szomszédságban élő segítségkérők fiktív mintafeladatait jelenítik
-              meg.
+              böngészd a szomszédságodban feladott munkákat.
             </p>
           </div>
 
@@ -316,7 +200,7 @@ export default function Home() {
                       key={c}
                       type="button"
                       aria-pressed={active}
-                      onClick={() => setCategory(c)}
+                      onClick={() => setCategory(active ? "" : c)}
                       className={`cursor-pointer rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
                         active
                           ? "border-blue-500 bg-blue-500 text-white"
@@ -387,7 +271,7 @@ export default function Home() {
                 htmlFor="price"
                 className="mb-2 block text-sm font-semibold"
               >
-                Felajánlott díjazás
+                Minimális díjazás
               </label>
               <div className="relative">
                 <input
@@ -396,7 +280,7 @@ export default function Home() {
                   inputMode="numeric"
                   value={price}
                   onChange={(e) => setPrice(e.target.value)}
-                  placeholder="Pl.: 2 500 Ft / óra"
+                  placeholder="Pl.: 2500"
                   className={`${inputClass} pr-10`}
                 />
                 <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-sm text-slate-400">
@@ -425,8 +309,8 @@ export default function Home() {
               <span className="mt-px text-emerald-500">
                 <CheckIcon />
               </span>
-              A keresési eredmények a szomszédságban élő segítségkérők fiktív
-              mintafeladatait jelenítik meg.
+              A találatok a szomszédságban élők által feladott nyitott
+              munkákat mutatják.
             </p>
           </form>
         </section>
@@ -435,7 +319,7 @@ export default function Home() {
         <section className="mt-4">
           <SectionHeader title="Kiemelt feladatok" linkText="További munkák" />
           <div className="grid items-start gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {FEATURED_JOBS.map((job) => (
+            {featured.map((job) => (
               <JobCard key={job.id} job={job} />
             ))}
           </div>
@@ -447,7 +331,13 @@ export default function Home() {
             title="Munkák a szomszédságban"
             linkText="Összes munka"
           />
-          {visibleJobs.length > 0 ? (
+          {loading ? (
+            <p className="text-sm text-slate-500">Betöltés...</p>
+          ) : result.error ? (
+            <p className="text-sm text-red-600">
+              A feladatok betöltése nem sikerült. Fut a backend?
+            </p>
+          ) : visibleJobs.length > 0 ? (
             <div className="grid items-start gap-4 md:grid-cols-2 lg:grid-cols-3">
               {visibleJobs.map((job) => (
                 <JobCard key={job.id} job={job} />
@@ -463,7 +353,12 @@ export default function Home() {
               </p>
               <button
                 type="button"
-                onClick={() => setApplied(null)}
+                onClick={() => {
+                  setApplied({});
+                  setCategory("");
+                  setLocation("");
+                  setPrice("");
+                }}
                 className="mt-4 cursor-pointer rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
               >
                 Szűrők törlése
